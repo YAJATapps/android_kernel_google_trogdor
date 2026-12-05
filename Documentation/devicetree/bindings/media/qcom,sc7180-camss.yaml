@@ -14,6 +14,16 @@ description:
   The CAMSS IP is a CSI decoder and ISP present on Qualcomm platforms
 
 properties:
+  interconnects:
+    maxItems: 4
+
+  interconnect-names:
+    items:
+      - const: cam_ahb
+      - const: cam_hf_0_camnoc
+      - const: cam_hf_1_camnoc
+      - const: cam_sf_camnoc
+
   compatible:
     const: qcom,sc7180-camss
 
@@ -98,6 +108,7 @@ properties:
 
             properties:
               data-lanes:
+                minItems: 1
                 maxItems: 4
 
             required:
@@ -116,6 +127,7 @@ properties:
 
             properties:
               data-lanes:
+                minItems: 1
                 maxItems: 4
 
             required:
@@ -134,6 +146,7 @@ properties:
 
             properties:
               data-lanes:
+                minItems: 1
                 maxItems: 4
 
             required:
@@ -152,6 +165,7 @@ properties:
 
             properties:
               data-lanes:
+                minItems: 1
                 maxItems: 4
 
             required:
@@ -236,16 +250,16 @@ examples:
         vdda-phy-supply = <&vreg_l1a_0p875>;
         vdda-pll-supply = <&vreg_l26a_1p2>;
 
-        interrupts = <GIC_SPI 464 IRQ_TYPE_LEVEL_HIGH>,
-                     <GIC_SPI 466 IRQ_TYPE_LEVEL_HIGH>,
-                     <GIC_SPI 473 IRQ_TYPE_LEVEL_HIGH>,
-                     <GIC_SPI 477 IRQ_TYPE_LEVEL_HIGH>,
-                     <GIC_SPI 478 IRQ_TYPE_LEVEL_HIGH>,
-                     <GIC_SPI 479 IRQ_TYPE_LEVEL_HIGH>,
-                     <GIC_SPI 448 IRQ_TYPE_LEVEL_HIGH>,
-                     <GIC_SPI 465 IRQ_TYPE_LEVEL_HIGH>,
-                     <GIC_SPI 467 IRQ_TYPE_LEVEL_HIGH>,
-                     <GIC_SPI 472 IRQ_TYPE_LEVEL_HIGH>;
+        interrupts = <GIC_SPI 464 IRQ_TYPE_EDGE_RISING>,
+                     <GIC_SPI 466 IRQ_TYPE_EDGE_RISING>,
+                     <GIC_SPI 473 IRQ_TYPE_EDGE_RISING>,
+                     <GIC_SPI 477 IRQ_TYPE_EDGE_RISING>,
+                     <GIC_SPI 478 IRQ_TYPE_EDGE_RISING>,
+                     <GIC_SPI 479 IRQ_TYPE_EDGE_RISING>,
+                     <GIC_SPI 461 IRQ_TYPE_EDGE_RISING>,
+                     <GIC_SPI 465 IRQ_TYPE_EDGE_RISING>,
+                     <GIC_SPI 467 IRQ_TYPE_EDGE_RISING>,
+                     <GIC_SPI 472 IRQ_TYPE_EDGE_RISING>;
 
         interrupt-names = "csid0",
                           "csid1",
