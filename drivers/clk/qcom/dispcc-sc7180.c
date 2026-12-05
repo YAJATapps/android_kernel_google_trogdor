@@ -631,6 +631,7 @@ static struct gdsc mdss_gdsc = {
 	.clk_dis_wait_val = 0xf,
 	.pd = {
 		.name = "mdss_gdsc",
+		.flags = GENPD_FLAG_NO_STAY_ON,
 	},
 	.pwrsts = PWRSTS_OFF_ON,
 	.flags = HW_CTRL,
