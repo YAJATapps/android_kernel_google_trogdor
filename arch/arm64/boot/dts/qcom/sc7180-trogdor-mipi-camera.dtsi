@@ -1,0 +1,207 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * MIPI camera wiring shared by the Trogdor detachables. The OV5675 and
+ * OV8856 mode tables in the Linux sensor drivers use a 19.2 MHz input clock.
+ */
+
+#include <dt-bindings/media/video-interfaces.h>
+
+/ {
+	/* The camera modules generate their sensor core supply locally. */
+	pp1200_uf_cam: pp1200-uf-cam-regulator {
+		compatible = "regulator-fixed";
+		regulator-name = "pp1200_uf_cam";
+		regulator-min-microvolt = <1200000>;
+		regulator-max-microvolt = <1200000>;
+		vin-supply = <&pp1800_uf_cam>;
+	};
+
+	pp1200_wf_cam: pp1200-wf-cam-regulator {
+		compatible = "regulator-fixed";
+		regulator-name = "pp1200_wf_cam";
+		regulator-min-microvolt = <1200000>;
+		regulator-max-microvolt = <1200000>;
+		vin-supply = <&pp1800_wf_cam>;
+	};
+};
+
+&camss {
+	vdda-phy-supply = <&vdda_mipi_csi0_0p9>;
+	vdda-pll-supply = <&vdda_qrefs_1p8>;
+	status = "okay";
+
+	ports {
+		port@0 {
+			csiphy0_in: endpoint {
+				clock-lanes = <7>;
+				data-lanes = <0 1>;
+				remote-endpoint = <&ov5675_out>;
+			};
+		};
+
+		port@1 {
+			csiphy1_in: endpoint {
+				clock-lanes = <7>;
+				data-lanes = <0 1 2 3>;
+				remote-endpoint = <&ov8856_out>;
+			};
+		};
+	};
+};
+
+&cci0 {
+	pinctrl-names = "default", "sleep";
+	pinctrl-0 = <&camera_cci_default>;
+	pinctrl-1 = <&camera_cci_sleep>;
+	status = "okay";
+};
+
+&cci0_i2c0 {
+	camera@36 {
+		compatible = "ovti,ov5675";
+		reg = <0x36>;
+
+		clocks = <&camcc CAM_CC_MCLK0_CLK>;
+		assigned-clocks = <&camcc CAM_CC_MCLK0_CLK>;
+		assigned-clock-rates = <19200000>;
+		reset-gpios = <&tlmm 30 GPIO_ACTIVE_LOW>;
+		pinctrl-names = "default", "sleep";
+		pinctrl-0 = <&camera_front_default>;
+		pinctrl-1 = <&camera_front_sleep>;
+
+		dovdd-supply = <&pp1800_uf_cam>;
+		avdd-supply = <&pp2800_uf_cam>;
+		dvdd-supply = <&pp1200_uf_cam>;
+		orientation = <0>;
+
+		port {
+			ov5675_out: endpoint {
+				bus-type = <MEDIA_BUS_TYPE_CSI2_DPHY>;
+				clock-lanes = <0>;
+				data-lanes = <1 2>;
+				link-frequencies = /bits/ 64 <450000000>;
+				remote-endpoint = <&csiphy0_in>;
+			};
+		};
+	};
+};
+
+&cci0_i2c1 {
+	camera_rear_lens: lens@c {
+		compatible = "giantec,gt9769";
+		reg = <0x0c>;
+		vin-supply = <&pp1800_wf_cam>;
+		vdd-supply = <&pp2800_vcm_wf_cam>;
+	};
+
+	camera@10 {
+		compatible = "ovti,ov8856";
+		reg = <0x10>;
+
+		clocks = <&camcc CAM_CC_MCLK1_CLK>;
+		clock-names = "xvclk";
+		clock-frequency = <19200000>;
+		reset-gpios = <&tlmm 29 GPIO_ACTIVE_LOW>;
+		pinctrl-names = "default", "sleep";
+		pinctrl-0 = <&camera_rear_default>;
+		pinctrl-1 = <&camera_rear_sleep>;
+
+		dovdd-supply = <&pp1800_wf_cam>;
+		avdd-supply = <&pp2800_wf_cam>;
+		dvdd-supply = <&pp1200_wf_cam>;
+		lens-focus = <&camera_rear_lens>;
+		orientation = <1>;
+
+		port {
+			ov8856_out: endpoint {
+				bus-type = <MEDIA_BUS_TYPE_CSI2_DPHY>;
+				clock-lanes = <0>;
+				data-lanes = <1 2 3 4>;
+				link-frequencies = /bits/ 64 <180000000 360000000>;
+				remote-endpoint = <&csiphy1_in>;
+			};
+		};
+	};
+};
+
+&tlmm {
+	camera_cci_default: camera-cci-default-state {
+		pins = "gpio17", "gpio18", "gpio19", "gpio20";
+		function = "cci_i2c";
+		drive-strength = <2>;
+		bias-pull-up;
+	};
+
+	camera_cci_sleep: camera-cci-sleep-state {
+		pins = "gpio17", "gpio18", "gpio19", "gpio20";
+		function = "cci_i2c";
+		drive-strength = <2>;
+		bias-pull-down;
+	};
+
+	camera_front_default: camera-front-default-state {
+		mclk-pins {
+			pins = "gpio13";
+			function = "cam_mclk";
+			drive-strength = <2>;
+			bias-disable;
+		};
+
+		reset-pins {
+			pins = "gpio30";
+			function = "gpio";
+			drive-strength = <2>;
+			bias-disable;
+		};
+	};
+
+	camera_front_sleep: camera-front-sleep-state {
+		mclk-pins {
+			pins = "gpio13";
+			function = "cam_mclk";
+			drive-strength = <2>;
+			bias-pull-down;
+		};
+
+		reset-pins {
+			pins = "gpio30";
+			function = "gpio";
+			drive-strength = <2>;
+			bias-pull-down;
+			output-low;
+		};
+	};
+
+	camera_rear_default: camera-rear-default-state {
+		mclk-pins {
+			pins = "gpio14";
+			function = "cam_mclk";
+			drive-strength = <2>;
+			bias-disable;
+		};
+
+		reset-pins {
+			pins = "gpio29";
+			function = "gpio";
+			drive-strength = <2>;
+			bias-disable;
+		};
+	};
+
+	camera_rear_sleep: camera-rear-sleep-state {
+		mclk-pins {
+			pins = "gpio14";
+			function = "cam_mclk";
+			drive-strength = <2>;
+			bias-pull-down;
+		};
+
+		reset-pins {
+			pins = "gpio29";
+			function = "gpio";
+			drive-strength = <2>;
+			bias-pull-down;
+			output-low;
+		};
+	};
+};

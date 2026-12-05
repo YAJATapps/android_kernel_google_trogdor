@@ -8,6 +8,7 @@
 #include "sc7180-trogdor.dtsi"
 #include "sc7180-trogdor-ti-sn65dsi86.dtsi"
 #include "sc7180-trogdor-detachable.dtsi"
+#include "sc7180-trogdor-mipi-camera.dtsi"
 
 /* Deleted nodes from sc7180-trogdor.dtsi */
 

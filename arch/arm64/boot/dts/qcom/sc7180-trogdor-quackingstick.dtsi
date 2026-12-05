@@ -10,6 +10,7 @@
 #include "sc7180-trogdor.dtsi"
 #include "sc7180-trogdor-rt5682i-sku.dtsi"
 #include "sc7180-trogdor-detachable.dtsi"
+#include "sc7180-trogdor-mipi-camera.dtsi"
 
 / {
 	ppvar_lcd: ppvar-lcd-regulator {
@@ -43,6 +44,13 @@
 
 &camcc {
 	status = "okay";
+};
+
+&camera_rear_lens {
+	compatible = "dongwoon,dw9714";
+	/delete-property/ vin-supply;
+	/delete-property/ vdd-supply;
+	vcc-supply = <&pp2800_vcm_wf_cam>;
 };
 
 &gpio_keys {

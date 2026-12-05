@@ -10,6 +10,9 @@ title: Omnivision OV8856 CMOS Sensor
 maintainers:
   - Sakari Ailus <sakari.ailus@linux.intel.com>
 
+allOf:
+  - $ref: /schemas/media/video-interface-devices.yaml#
+
 description: |-
   The Omnivision OV8856 is a high performance, 1/4-inch, 8 megapixel, CMOS
   image sensor that delivers 3264x2448 at 30fps. It provides full-frame,
@@ -94,7 +97,7 @@ required:
   - reset-gpios
   - port
 
-additionalProperties: false
+unevaluatedProperties: false
 
 examples:
   - |
