@@ -534,6 +534,11 @@ int vfe_enable_output_v2(struct vfe_line *line)
 
 	WARN_ON(output->gen2.active_num);
 
+	if (list_empty(&output->pending_bufs)) {
+		spin_unlock_irqrestore(&vfe->output_lock, flags);
+		return -ENOBUFS;
+	}
+
 	output->state = VFE_OUTPUT_ON;
 
 	output->sequence = 0;
@@ -1187,11 +1192,16 @@ int vfe_flush_buffers(struct camss_video *vid,
 
 	vfe_buf_flush_pending(output, state);
 
-	if (output->buf[0])
+	if (output->buf[0]) {
 		vb2_buffer_done(&output->buf[0]->vb.vb2_buf, state);
+		output->buf[0] = NULL;
+	}
 
-	if (output->buf[1])
+	if (output->buf[1]) {
 		vb2_buffer_done(&output->buf[1]->vb.vb2_buf, state);
+		output->buf[1] = NULL;
+	}
+	output->gen2.active_num = 0;
 
 	if (output->last_buffer) {
 		vb2_buffer_done(&output->last_buffer->vb.vb2_buf, state);

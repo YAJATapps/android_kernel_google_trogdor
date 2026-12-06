@@ -311,11 +311,8 @@ static void video_stop_streaming(struct vb2_queue *q)
 		subdev = media_entity_to_v4l2_subdev(entity);
 
 		ret = v4l2_subdev_call(subdev, video, s_stream, 0);
-
-		if (ret) {
+		if (ret)
 			dev_err(video->camss->dev, "Video pipeline stop failed: %d\n", ret);
-			return;
-		}
 	}
 
 	video_device_pipeline_stop(vdev);
@@ -692,6 +689,12 @@ int msm_video_register(struct camss_video *video, struct v4l2_device *v4l2_dev,
 	q->io_modes = VB2_DMABUF | VB2_MMAP | VB2_READ;
 	q->timestamp_flags = V4L2_BUF_FLAG_TIMESTAMP_MONOTONIC;
 	q->buf_struct_size = sizeof(struct camss_buffer);
+	/*
+	 * Defer hardware startup until both ping-pong slots of the write
+	 * master can be filled. Starting with fewer buffers leaves the write
+	 * master without an address (DMA to IOVA 0).
+	 */
+	q->min_queued_buffers = 2;
 	q->dev = video->camss->dev;
 	q->lock = &video->q_lock;
 	ret = vb2_queue_init(q);
